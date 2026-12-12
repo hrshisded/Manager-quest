@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Manager Quest</title>
+<meta name="claude:search" content="A retro pixel-art office game about Mintzberg's ten managerial roles (interpersonal, informational, decisional). Walk a pixel manager to the right zone to handle workplace events, unlock a role codex and see a debrief chart. Works on desktop and mobile.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1ede4;--card:#fff;--ink:#1d2236;--mut:#5b6278;--line:#d9d2c3;--acc:#2f5bff;--ok:#12805a;--bad:#c23b3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#1a2033;--ink:#f0f2f8;--mut:#a0a8c0;--line:#2c3550;--acc:#7da2ff;--ok:#46d29a;--bad:#ff8080;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#1a2033;--ink:#f0f2f8;--mut:#a0a8c0;--line:#2c3550;--acc:#7da2ff;--ok:#46d29a;--bad:#ff8080;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Courier New",ui-monospace,monospace}
+.w{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:28px;margin:.2em 0;letter-spacing:.02em}h2{font-size:18px;margin:.3em 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:14px;margin:10px 0}
+.mut{color:var(--mut)}
+button{font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:6px;padding:10px 12px;text-align:left}
+button:hover{border-color:var(--acc)}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;text-align:center}
+:root:not([data-theme="light"]) .pri{color:#0b1020}
+.scr{display:none;animation:in .35s}.scr.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+canvas{width:100%;display:block;image-rendering:pixelated;border:3px solid var(--line);border-radius:4px;background:#232842;touch-action:none}
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;margin-bottom:8px}
+.hud div{flex:1;min-width:90px}.bar{height:8px;background:var(--line);margin-top:3px}.bar i{display:block;height:100%}
+.ev{border:2px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;background:var(--card);font-size:14px}
+.ev .bar i{background:var(--acc)}
+.why{border-left:5px solid var(--ok);padding:8px 10px;margin:8px 0;font-size:14px;min-height:20px;background:var(--card)}
+.why.no{border-color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,50px);gap:6px;justify-content:center}
+.pad button{text-align:center;padding:0;font-size:20px;touch-action:none}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.grid button{font-size:13px;padding:8px}.grid .u{border-color:var(--ok)}
+.ch{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.ch span{width:110px}.ch .bar{flex:1;height:14px;margin:0}
+#cdx{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;padding:16px;overflow:auto;z-index:9}#cdx.on{display:block}
+@media(max-width:480px){h1{font-size:23px}}
+</style></head><body><div class="w">
+
+<div id="s0" class="scr on">
+<h1>🏢 Manager Quest</h1>
+<p class="mut">A pixel-art office game about the 10 managerial roles.</p>
+<div class="card"><h2>The theory in 3 lines</h2>
+<p>1. Henry Mintzberg (1973) watched real managers and found their day is a fast mix of <b>ten roles</b>, not just “plan, organise, lead, control”.</p>
+<p>2. The roles sit in three groups: <b>Interpersonal</b> (people), <b>Informational</b> (information) and <b>Decisional</b> (choices).</p>
+<p>3. Great managers switch roles constantly. Your job: switch fast and pick the right one.</p></div>
+<button class="pri" style="width:100%" onclick="go('s1')">Start →</button>
+<button style="width:100%;margin-top:8px" onclick="cdx(1)">📖 Role cheat-sheet &amp; codex</button>
+</div>
+
+<div id="s1" class="scr">
+<h1>How to play</h1>
+<div class="card">
+<p>🕹 Move your manager with <b>WASD / arrow keys</b> (or the on-screen pad). Stand inside a zone and press <b>SPACE / ACT</b>.</p>
+<p>📨 Workplace events appear with a countdown. Walk to the zone of the role that fits and ACT.</p>
+<p>✅ Right role: points and combo. ❌ Wrong role: morale and time are lost. ☕ Coffee restores energy, 📋 Delegate adds time.</p>
+<p>🎯 Levels: 1 Interpersonal, 2 Informational, 3 Decisional, then the <b>Chaos Monday</b> boss round with all ten.</p></div>
+<button class="pri" style="width:100%" onclick="newGame()">Play Level 1 →</button>
+</div>
+
+<div id="s2" class="scr">
+<div class="hud"><div id="hl"></div><div id="hs"></div><div>Energy<div class="bar"><i id="he" style="background:#e0a83b"></i></div></div><div>Morale<div class="bar"><i id="hm" style="background:#46d29a"></i></div></div></div>
+<canvas id="cv" width="320" height="240"></canvas>
+<div id="why" class="why mut">Stand in a zone and press ACT.</div>
+<div id="evs"></div>
+<div class="row"><div class="pad">
+<span></span><button id="bu">▲</button><span></span><button id="bl">◀</button><button id="bd">▼</button><button id="br">▶</button></div>
+<div style="display:grid;gap:6px"><button class="pri" id="act" style="width:120px;height:60px">ACT</button><button id="mu" onclick="mute()">🔊 Sound</button><button onclick="cdx(1)">📖 Codex</button></div></div>
+</div>
+
+<div id="s3" class="scr"><h1 id="lt"></h1><div class="card" id="lb"></div><button class="pri" style="width:100%" id="ln"></button></div>
+
+<div id="s4" class="scr">
+<h1 id="dt">Debrief</h1>
+<div class="card"><h2 id="ds"></h2><p id="dsw" class="mut"></p></div>
+<div class="card"><h2>Accuracy by role (first-try correct)</h2><div id="ch"></div></div>
+<div class="card"><h2>The three categories</h2>
+<p><b style="color:#e8738f">Interpersonal</b>: Figurehead, Leader, Liaison. Managing relationships.</p>
+<p><b style="color:#4fa3e0">Informational</b>: Monitor, Disseminator, Spokesperson. Managing information flow.</p>
+<p><b style="color:#e0a83b">Decisional</b>: Entrepreneur, Disturbance Handler, Resource Allocator, Negotiator. Making choices.</p></div>
+<div class="card"><h2>Key takeaways</h2>
+<p>1. A real manager’s day is fragmented: roles change within minutes, so flexibility matters.</p>
+<p>2. Roles overlap. One crisis can need a Disturbance Handler, a Spokesperson and a Resource Allocator.</p>
+<p>3. Know your weakest role and build it deliberately, through training, delegation or a team strong in it.</p></div>
+<button class="pri" style="width:100%" onclick="newGame()">Play again</button></div>
+</div>
+
+<div id="cdx"><div class="w"><div class="card"><div class="row" style="margin:0"><h2>📖 Role codex</h2><button onclick="cdx(0)">Close ✕</button></div>
+<p class="mut">Tap a role. ✓ means unlocked by handling it correctly.</p><div class="grid" id="cg"></div><div class="why mut" id="ci">Pick a role.</div></div></div></div>
+
+<script>
+var CAT=["Interpersonal","Informational","Decisional"],CC=["#e8738f","#4fa3e0","#e0a83b"];
+var R=[
+{n:"Figurehead",c:0,i:"🎀",d:"Performs symbolic, ceremonial duties as the face of the organisation.",x:"Cutting the ribbon at a new branch.",e:["A VIP delegation arrives for the office inauguration.","A long-serving employee’s farewell needs the boss on stage.","A school group visits and expects a manager to welcome them."]},
+{n:"Leader",c:0,i:"🤝",d:"Motivates, hires, trains and guides the team toward goals.",x:"Coaching a demotivated team member.",e:["Your team’s energy is low before a big deadline.","A new hire needs training and encouragement.","The team looks unsure about the new targets."]},
+{n:"Liaison",c:0,i:"🌐",d:"Builds networks with people outside the team or company.",x:"Connecting with a supplier association or other departments.",e:["An industry mixer could open doors to partners.","Marketing and Sales need a go-between.","A former colleague at a key client reaches out."]},
+{n:"Monitor",c:1,i:"📰",d:"Scans internal and external information to spot problems and trends.",x:"Reading market reports and dashboards.",e:["Competitor prices dropped overnight: check the market.","Sales dashboards show a strange dip.","New industry regulations were announced."]},
+{n:"Disseminator",c:1,i:"📢",d:"Passes important information to the people in the team.",x:"Sharing a client’s feedback with the staff.",e:["Top management shared the new strategy: tell your team.","A client sent praise the team hasn’t seen.","The office timings changed from Monday."]},
+{n:"Spokesperson",c:1,i:"🎤",d:"Speaks officially for the team or company to outsiders.",x:"Giving a statement to the press.",e:["Journalists want a statement on the product launch.","Investors ask for an update on progress.","A conference panel invites your company’s view."]},
+{n:"Entrepreneur",c:2,i:"💡",d:"Spots opportunities and starts improvement projects.",x:"Launching a new product or process.",e:["A customer trend suggests a new product idea.","A process could be automated to save hours.","A start-up offers a pilot partnership."]},
+{n:"Disturbance Handler",c:2,i:"🚨",d:"Responds quickly to crises and unexpected problems.",x:"Handling a key supplier’s sudden failure.",e:["Two teammates are in a heated fight.","A server crash is stopping all orders.","A major client threatens to leave over a delay."]},
+{n:"Resource Allocator",c:2,i:"💰",d:"Decides who gets money, time, people and equipment.",x:"Splitting the budget between projects.",e:["Two projects want the same budget.","Only one developer is free: who gets her?","Overtime funds must be shared across teams."]},
+{n:"Negotiator",c:2,i:"⚖️",d:"Bargains on behalf of the team or company.",x:"Agreeing contract terms with a vendor.",e:["A supplier wants higher prices; talk it down.","A union asks for revised work terms.","A client wants a discount and faster delivery."]}];
+var LV=[{n:"Level 1: Interpersonal",r:[0,1,2],k:6,t:18,iv:5,m:1},{n:"Level 2: Informational",r:[3,4,5],k:6,t:16,iv:5,m:2},{n:"Level 3: Decisional",r:[6,7,8,9],k:7,t:15,iv:5,m:2},{n:"Boss: Chaos Monday",r:[0,1,2,3,4,5,6,7,8,9],k:12,t:12,iv:3.5,m:3}];
+var G,cv=document.getElementById("cv"),cx=cv.getContext("2d"),keys={},pad={},unl={},muted=false,AC=null,last=0,run=false,shake=0,ps=[],evT=0;
+function $(i){return document.getElementById(i)}
+function go(s){["s0","s1","s2","s3","s4"].forEach(function(k){$(k).classList.toggle("on",k==s)});window.scrollTo(0,0)}
+function zr(i){var r=i<5?0:1;return{x:6+(i%5)*62,y:r?172:22,w:56,h:48}}
+function zoneAt(){var px=G.p.x+5,py=G.p.y+7;for(var i=0;i<10;i++){var z=zr(i);if(px>z.x&&px<z.x+z.w&&py>z.y&&py<z.y+z.h)return i}return -1}
+function beep(f,d,t){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||"square";o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function mute(){muted=!muted;$("mu").textContent=muted?"🔇 Muted":"🔊 Sound"}
+function newGame(){G={lv:0,sc:0,en:100,mo:100,st:0,p:{x:155,y:110,f:0},st2:R.map(function(){return{n:0,ok:0}}),it:[],itT:8,over:false};startLevel(0)}
+function startLevel(n){G.lv=n;var L=LV[n],q=[],i;for(i=0;i<L.k;i++)q.push(n==3?L.r[i%10]:L.r[Math.floor(Math.random()*L.r.length)]);
+if(n==3)for(i=q.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=q[i];q[i]=q[j];q[j]=t}
+G.q=q;G.act=[];G.sp=1;G.it=[];go("s2");why("Level start! Walk to a zone and press ACT.","");run=true;last=performance.now();requestAnimationFrame(loop)}
+function why(h,c){var w=$("why");w.innerHTML=h;w.className="why "+(c||"mut")}
+function spawn(){var r=G.q.shift(),e=R[r].e;G.act.push({r:r,tx:e[Math.floor(Math.random()*3)],t:LV[G.lv].t,max:LV[G.lv].t,clean:true})}
+function burst(x,y,col){for(var i=0;i<14;i++)ps.push({x:x,y:y,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,l:.6,c:col})}
+function resolve(){if(G.cool>0)return;G.cool=.25;var z=zoneAt();
+if(z<0){why("Stand <b>inside a zone</b> first, then press ACT.","");return}
+var k=-1;for(var i=0;i<G.act.length;i++)if(G.act[i].r==z){k=i;break}
+var Z=R[z];
+if(k>=0){var e=G.act.splice(k,1)[0],s=G.st2[z];s.n++;if(e.clean)s.ok++;G.st++;var m=Math.min(4,1+Math.floor(G.st/3));G.sc+=100*m+Math.round(e.t*2);G.mo=Math.min(100,G.mo+4);
+if(!unl[z]){unl[z]=1}beep(660,.12);setTimeout(function(){beep(880,.15)},100);burst(G.p.x+5,G.p.y,CC[Z.c]);
+why("✅ <b>"+Z.n+"</b> ("+CAT[Z.c]+"): "+Z.d+" <i>Example: "+Z.x+"</i>"+(m>1?" Combo x"+m+"!":""),"ok")}
+else{G.st=0;G.mo=Math.max(0,G.mo-8);G.en=Math.max(0,G.en-5);if(G.act.length){G.act[0].clean=false;G.act.forEach(function(e){e.t=Math.max(1,e.t-2)});var need=R[G.act[0].r];
+why("❌ That is the <b>"+Z.n+"</b> zone. The “"+G.act[0].tx+"” needs the <b>"+need.n+"</b> ("+CAT[need.c]+"): "+need.d,"no")}else why("❌ Nothing needs the "+Z.n+" right now. Stay alert!","no");
+shake=6;beep(150,.25,"sawtooth")}}
+function loop(now){if(!run)return;var dt=Math.min(.05,(now-last)/1000);last=now;upd(dt);draw();hud();if(run)requestAnimationFrame(loop)}
+function upd(dt){var L=LV[G.lv],p=G.p,dx=(keys.ArrowRight||keys.d||pad.r?1:0)-(keys.ArrowLeft||keys.a||pad.l?1:0),dy=(keys.ArrowDown||keys.s||pad.d?1:0)-(keys.ArrowUp||keys.w||pad.u?1:0);
+G.cool=Math.max(0,(G.cool||0)-dt);
+var mv=dx||dy,sp=(G.en>0?72:36);if(mv){var n=Math.hypot(dx,dy);p.x=Math.max(4,Math.min(306,p.x+dx/n*sp*dt));p.y=Math.max(4,Math.min(222,p.y+dy/n*sp*dt));p.f+=dt*8;G.en=Math.max(0,G.en-1.2*dt)}else G.en=Math.min(100,G.en+.8*dt);
+G.sp-=dt;if(G.q.length&&G.act.length<L.m&&G.sp<=0){spawn();G.sp=L.iv;beep(440,.1,"triangle")}
+G.itT-=dt;if(G.itT<=0&&G.it.length<2){G.it.push({t:Math.random()<.5?"c":"d",x:20+Math.random()*270,y:85+Math.random()*70});G.itT=12}
+G.it=G.it.filter(function(o){if(Math.hypot(o.x-p.x-5,o.y-p.y-7)<11){if(o.t=="c"){G.en=Math.min(100,G.en+35);why("☕ Coffee! Energy restored.","")}else{G.act.forEach(function(e){e.t=Math.min(e.max,e.t+5)});why("📋 You delegated a task: +5s on every event.","")}beep(990,.1);burst(o.x,o.y,"#fff");return false}return true});
+for(var i=G.act.length-1;i>=0;i--){var e=G.act[i];e.t-=dt;if(e.t<=0){var Z=R[e.r];G.act.splice(i,1);G.st2[e.r].n++;G.st=0;G.mo=Math.max(0,G.mo-12);shake=8;beep(120,.3,"sawtooth");why("⏰ Missed! “"+e.tx+"” needed the <b>"+Z.n+"</b> ("+CAT[Z.c]+"): "+Z.d,"no")}}
+ps.forEach(function(o){o.x+=o.vx*dt;o.y+=o.vy*dt;o.l-=dt});ps=ps.filter(function(o){return o.l>0});shake=Math.max(0,shake-30*dt);
+if(G.mo<=0){G.over=true;run=false;debrief()}else if(!G.q.length&&!G.act.length){run=false;G.sc+=Math.round(G.en+G.mo);if(G.lv<3){$("lt").textContent=LV[G.lv].n+" complete!";$("lb").innerHTML="<p>Score: <b>"+G.sc+"</b></p><p class='mut'>Next up: "+LV[G.lv+1].n+"</p>";$("ln").textContent="Continue →";$("ln").onclick=function(){startLevel(G.lv+1)};go("s3")}else debrief()}}
+function draw(){var c=cx;c.save();if(shake>0)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);c.fillStyle="#232842";c.fillRect(0,0,320,240);
+for(var y=0;y<240;y+=16)for(var x=0;x<320;x+=16){c.fillStyle=((x+y)/16)%2?"#2a3050":"#252b48";c.fillRect(x,y,16,16)}
+var cz=zoneAt();for(var i=0;i<10;i++){var z=zr(i),R0=R[i],ne=G.act.some(function(e){return e.r==i});c.fillStyle=CC[R0.c];c.globalAlpha=cz==i?1:.55;c.fillRect(z.x,z.y,z.w,z.h);c.globalAlpha=1;c.strokeStyle=ne?"#fff":"#10142a";c.lineWidth=ne?3:2;c.strokeRect(z.x,z.y,z.w,z.h);
+c.font="18px sans-serif";c.textAlign="center";c.fillStyle="#000";c.fillText(R0.i,z.x+z.w/2,z.y+22);c.font="bold 7px monospace";c.fillStyle="#10142a";c.fillText(R0.n.slice(0,12).toUpperCase(),z.x+z.w/2,z.y+z.h-6)}
+G.it.forEach(function(o){c.fillStyle=o.t=="c"?"#8b5a2b":"#f4f1e8";c.fillRect(o.x-4,o.y-4,8,9);c.fillStyle=o.t=="c"?"#fff":"#2f5bff";c.fillRect(o.x-2,o.y-2,4,2)});
+var p=G.p,b=Math.floor(p.f)%2,px=Math.round(p.x),py=Math.round(p.y);c.fillStyle="#000";c.globalAlpha=.3;c.fillRect(px,py+13,10,2);c.globalAlpha=1;
+c.fillStyle="#3a2a1a";c.fillRect(px+1,py,8,3);c.fillStyle="#f2c49b";c.fillRect(px+2,py+2,6,5);c.fillStyle="#2f5bff";c.fillRect(px+1,py+7,8,5);c.fillStyle="#fff";c.fillRect(px+4,py+7,2,3);c.fillStyle="#c23b3b";c.fillRect(px+4,py+8,2,3);c.fillStyle="#222";c.fillRect(px+(b?1:3),py+12,3,2);c.fillRect(px+(b?6:4),py+12,3,2);
+ps.forEach(function(o){c.fillStyle=o.c;c.fillRect(o.x,o.y,3,3)});c.restore()}
+function hud(){$("hl").innerHTML="<b>"+LV[G.lv].n+"</b>";$("hs").innerHTML="Score <b>"+G.sc+"</b> · Combo x"+Math.min(4,1+Math.floor(G.st/3));$("he").style.width=G.en+"%";$("hm").style.width=G.mo+"%";
+var n=performance.now();if(n-evT>100){evT=n;$("evs").innerHTML=G.act.map(function(e){return"<div class='ev'>📨 "+e.tx+" <span class='mut'>("+Math.ceil(e.t)+"s)</span><div class='bar'><i style='width:"+(e.t/e.max*100)+"%'></i></div></div>"}).join("")||"<div class='mut'>Waiting for the next event…</div>"}}
+function debrief(){var s=G.st2,best=-1,worst=-1,bv=-1,wv=2,h="";R.forEach(function(r,i){var a=s[i].n?s[i].ok/s[i].n:null;if(a!==null){if(a>bv){bv=a;best=i}if(a<wv){wv=a;worst=i}}h+="<div class='ch'><span>"+r.i+" "+r.n.slice(0,11)+"</span><div class='bar'><i style='width:"+(a===null?0:a*100)+"%;background:"+CC[r.c]+"'></i></div><b>"+(a===null?"–":Math.round(a*100)+"%")+"</b></div>"});
+$("ch").innerHTML=h;$("dt").textContent=G.over?"Shift ended early":"Chaos Monday survived! 🎉";$("ds").textContent="Final score: "+G.sc;
+$("dsw").innerHTML=best<0?"Play a level to see your strengths.":"Strongest role: <b>"+R[best].n+"</b>. Weakest role: <b>"+R[worst].n+"</b>. Unlocked roles: <b>"+Object.keys(unl).length+"/10</b>.";go("s4")}
+function cdx(o){$("cdx").classList.toggle("on",!!o);if(o){$("cg").innerHTML=R.map(function(r,i){return"<button class='"+(unl[i]?"u":"")+"' onclick='info("+i+")'>"+r.i+" "+r.n+(unl[i]?" ✓":"")+"</button>"}).join("")}}
+function info(i){var r=R[i];$("ci").className="why";$("ci").style.borderColor=CC[r.c];$("ci").innerHTML="<b>"+r.n+"</b> ("+CAT[r.c]+")<br>"+r.d+"<br><i>Example: "+r.x+"</i>"}
+addEventListener("keydown",function(e){var k=e.key.length==1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].indexOf(e.key)>-1&&run)e.preventDefault();keys[k]=true;if((k==" "||k=="Enter")&&run)resolve()});
+addEventListener("keyup",function(e){keys[e.key.length==1?e.key.toLowerCase():e.key]=false});
+addEventListener("blur",function(){keys={};pad={}});
+[["bu","u"],["bd","d"],["bl","l"],["br","r"]].forEach(function(a){var b=$(a[0]);b.addEventListener("pointerdown",function(e){e.preventDefault();pad[a[1]]=1});["pointerup","pointerleave","pointercancel"].forEach(function(t){b.addEventListener(t,function(){pad[a[1]]=0})})});
+$("act").addEventListener("pointerdown",function(e){e.preventDefault();if(run)resolve()});
+cv.addEventListener("pointerdown",function(e){if(run&&G){var r=cv.getBoundingClientRect();G.p.x=Math.max(4,Math.min(306,(e.clientX-r.left)/r.width*320-5));G.p.y=Math.max(4,Math.min(222,(e.clientY-r.top)/r.height*240-7))}});
+</script></body></html>
